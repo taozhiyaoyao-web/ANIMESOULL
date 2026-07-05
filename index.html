@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANIME SOUL - 动漫人格心理测试</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Courier New', monospace;
+    background: #f5f5f5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  #app {
+    width: 380px;
+    background: #fff;
+    border: 4px solid #000;
+    box-shadow: 10px 10px 0 #000;
+    padding: 24px;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  h1 {
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+  .char-img {
+    width: 220px;
+    height: 220px;
+    border: 3px solid #000;
+    margin: 0 auto 16px;
+    display: block;
+    background: #eee;
+    object-fit: cover;
+    box-shadow: 5px 5px 0 #000;
+  }
+  .home-desc {
+    font-size: 13px;
+    line-height: 1.8;
+    text-align: center;
+    margin-bottom: 24px;
+    color: #333;
+  }
+  button {
+    width: 100%;
+    padding: 14px;
+    background: #000;
+    color: #fff;
+    border: 3px solid #000;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.1s;
+    font-weight: bold;
+    letter-spacing: 2px;
+  }
+  button:hover {
+    background: #fff;
+    color: #000;
+  }
+  button:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+  .question-num {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 8px;
+    text-align: right;
+  }
+  .question-text {
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option-btn {
+    text-align: left;
+    padding: 12px 14px;
+    background: #fff;
+    color: #000;
+    border: 2px solid #000;
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: normal;
+    letter-spacing: 0;
+  }
+  .option-btn:hover {
+    background: #000;
+    color: #fff;
+  }
+  .progress-bar {
+    height: 8px;
+    background: #eee;
+    border: 2px solid #000;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #000;
+    transition: width 0.3s;
+  }
+  .loading {
+    text-align: center;
+    padding: 40px 0;
+  }
+  .loading-text {
+    font-size: 14px;
+    margin-top: 16px;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0.3; }
+  }
+  .result-char-name {
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .result-char-title {
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .match-score {
+    text-align: center;
+    font-size: 16px;
+    margin-bottom: 20px;
+    font-weight: bold;
+  }
+  .soul-quote {
+    border-left: 4px solid #000;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1.8;
+    background: #f9f9f9;
+  }
+  .section-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #000;
+  }
+  .keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    justify-content: center;
+  }
+  .keyword-tag {
+    padding: 5px 12px;
+    background: #000;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .behaviors {
+    margin-bottom: 24px;
+  }
+  .behavior-item {
+    padding: 10px 0;
+    border-bottom: 1px dashed #ccc;
+    font-size: 13px;
+    line-height: 1.6;
+    padding-left: 20px;
+    position: relative;
+  }
+  .behavior-item::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: #000;
+    font-weight: bold;
+  }
+  .behavior-item:last-child {
+    border-bottom: none;
+  }
+  .dims-section {
+    margin-bottom: 24px;
+  }
+  .dims {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .dim-item {
+    font-size: 12px;
+  }
+  .dim-name {
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+  }
+  .dim-bar {
+    height: 10px;
+    background: #eee;
+    border: 1px solid #000;
+  }
+  .dim-fill {
+    height: 100%;
+    background: #000;
+    transition: width 0.5s;
+  }
+  .retry-btn {
+    margin-top: 8px;
+  }
+  #app::-webkit-scrollbar { width: 6px; }
+  #app::-webkit-scrollbar-track { background: #f0f0f0; }
+  #app::-webkit-scrollbar-thumb { background: #000; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const DIM_NAMES = ['恋爱脑','内耗','理性','共情','责任感','自由','自信','嘴硬','行动力','冲动','外向','幽默感','野心','独立','情绪稳定','理想主义'];
+const DIM_WEIGHTS = [1.0, 1.2, 1.8, 1.5, 1.3, 2.2, 1.5, 1.8, 1.5, 1.3, 1.2, 1.0, 2.0, 1.3, 1.2, 1.5];
+
+const QUESTIONS = [
+  {
+    q: "周末突然有空，没人安排，你会怎么过？",
+    options: [
+      { text: "立刻出门，随便逛到哪算哪，主打一个随性", dims: [0,0,0,0,0,10,2,0,5,8,3,0,0,5,0,3] },
+      { text: "宅家躺平追剧打游戏，谁也别来烦我", dims: [0,0,0,0,0,3,0,0,0,0,-5,0,0,8,5,0] },
+      { text: "提前列好清单，按计划高效度过一天", dims: [0,0,8,0,5,0,3,0,8,0,0,0,3,0,5,0] },
+      { text: "约朋友出来玩，人多热闹才有意思", dims: [0,0,0,5,0,0,5,0,8,3,10,5,0,0,0,0] }
+    ]
+  },
+  {
+    q: "看到身边有人比你优秀很多，你的第一反应是？",
+    options: [
+      { text: "以此为目标，立刻开始努力追赶", dims: [0,0,0,0,3,0,5,0,10,3,0,0,10,0,0,5] },
+      { text: "挺好的，跟我没关系，过好自己就行", dims: [0,0,3,0,0,5,0,0,0,0,0,0,0,8,8,0] },
+      { text: "有点自卑，觉得自己怎么都比不上", dims: [0,10,0,0,0,0,-8,0,-5,0,-3,0,-5,0,-5,0] },
+      { text: "偷偷研究对方的方法，为我所用", dims: [0,0,8,0,0,0,3,0,5,0,0,0,8,0,5,0] }
+    ]
+  },
+  {
+    q: "朋友跟你吐槽烦心事，你会怎么做？",
+    options: [
+      { text: "帮他分析问题，给出具体解决方案", dims: [0,0,10,3,5,0,3,0,5,0,0,0,0,0,3,0] },
+      { text: "跟着一起骂，情绪价值必须拉满", dims: [0,0,0,10,3,0,3,0,0,5,5,5,0,0,0,0] },
+      { text: "默默听着，不知道说什么好", dims: [0,3,0,5,0,0,-3,0,0,0,-5,0,0,3,0,0] },
+      { text: "觉得这点事至于吗，有点不耐烦", dims: [0,0,5,-8,0,0,3,0,0,3,-3,0,0,8,5,0] }
+    ]
+  },
+  {
+    q: "别人当众夸你做得好，你的反应是？",
+    options: [
+      { text: "嘴上说没有没有，心里觉得这不是应该的吗", dims: [0,0,0,0,0,0,5,10,0,0,0,0,3,0,0,0] },
+      { text: "大方道谢，被夸了就是开心啊", dims: [0,0,0,3,0,0,8,0,0,0,8,3,0,0,5,0] },
+      { text: "有点不好意思，不知道怎么回应", dims: [0,5,0,3,0,0,-5,0,0,0,-3,0,0,0,0,0] },
+      { text: "怀疑对方是不是有事求我", dims: [0,3,8,0,0,0,0,3,0,0,0,0,0,5,0,0] }
+    ]
+  },
+  {
+    q: "聚会人很多，大部分都不认识，你会？",
+    options: [
+      { text: "主动找人聊天，很快就能打成一片", dims: [0,0,0,5,0,0,5,0,5,0,10,8,0,0,0,0] },
+      { text: "找个角落待着，等熟人来找我", dims: [0,3,0,0,0,0,0,0,0,0,-8,0,0,5,0,0] },
+      { text: "全程玩手机，假装自己很忙", dims: [0,5,0,0,0,0,-3,0,0,0,-5,0,0,8,0,0] },
+      { text: "坐一会儿就溜，太浪费时间了", dims: [0,0,3,0,0,5,3,0,8,0,0,0,0,10,5,0] }
+    ]
+  },
+  {
+    q: "发现自己做错了一个决定，你会？",
+    options: [
+      { text: "及时止损，赶紧换方案", dims: [0,0,8,0,3,0,3,0,10,0,0,0,5,0,8,0] },
+      { text: "纠结好久，反复想为什么会错", dims: [0,10,3,0,0,0,-5,0,-5,0,0,0,0,0,-5,0] },
+      { text: "反正已经这样了，就这样吧", dims: [0,0,0,0,0,8,0,0,0,0,0,0,0,5,8,0] },
+      { text: "觉得丢脸，不想被别人发现", dims: [0,8,0,0,0,0,-5,5,0,0,-3,0,0,3,0,0] }
+    ]
+  },
+  {
+    q: "被人当面惹生气了，你会？",
+    options: [
+      { text: "当场回击，谁也别想让我受气", dims: [0,0,0,0,0,0,8,3,5,10,5,5,3,0,-8,0] },
+      { text: "表面不动声色，心里记着这笔账", dims: [0,3,5,0,0,0,3,8,0,0,0,0,5,0,5,0] },
+      { text: "当场愣住，不知道怎么办才好", dims: [0,5,0,3,0,0,-8,0,0,0,-5,0,0,0,-5,0] },
+      { text: "笑笑就过去了，没必要计较", dims: [0,0,3,5,3,0,3,0,0,0,3,3,0,0,10,0] }
+    ]
+  },
+  {
+    q: "有个你很想要的东西，但需要很久努力才能得到，你会？",
+    options: [
+      { text: "分阶段计划，一步步实现它", dims: [0,0,5,0,5,0,5,0,8,0,0,0,8,0,5,10] },
+      { text: "坚持几天就放弃了，太麻烦", dims: [0,0,0,0,0,8,0,0,-10,5,0,0,0,0,0,0] },
+      { text: "看看有没有捷径，或者找人帮忙", dims: [0,0,8,3,0,0,3,0,3,0,5,0,5,0,0,3] },
+      { text: "时间成本太高，算了不想要了", dims: [0,0,10,0,0,5,0,0,0,0,0,0,0,5,8,-8] }
+    ]
+  },
+  {
+    q: "被人拜托做一件你不想做的事，你会？",
+    options: [
+      { text: "直接拒绝，我凭什么帮你", dims: [0,0,0,0,0,5,8,5,0,3,-3,0,0,10,3,0] },
+      { text: "虽然不想，但答应了就会做好", dims: [0,3,3,3,10,0,0,3,5,0,0,0,0,0,3,0] },
+      { text: "找个理由推脱过去", dims: [0,0,8,0,0,0,3,8,0,0,0,0,3,5,5,0] },
+      { text: "不好意思拒绝，硬着头皮做", dims: [0,8,0,8,5,0,-5,0,3,0,3,0,0,-5,0,0] }
+    ]
+  },
+  {
+    q: "遇到你觉得不合理的规则，你会？",
+    options: [
+      { text: "直接无视，按自己的方式来", dims: [0,0,0,0,0,10,5,0,5,8,0,0,0,8,0,3] },
+      { text: "表面遵守，暗地里想办法绕过去", dims: [0,0,8,0,0,3,3,8,3,0,0,0,5,0,5,0] },
+      { text: "虽然不爽，但还是会遵守", dims: [0,5,0,0,8,0,-3,0,0,0,0,0,0,0,0,0] },
+      { text: "尝试去改变规则，让它变得合理", dims: [0,0,5,0,5,0,5,0,8,3,5,0,10,0,0,8] }
+    ]
+  },
+  {
+    q: "学一个新技能，发现比想象中难很多，你会？",
+    options: [
+      { text: "上手就干，碰到问题再查资料", dims: [0,0,0,0,0,5,8,0,10,8,0,0,5,0,0,3] },
+      { text: "先收藏教程，等有空了再说", dims: [0,3,3,0,0,0,0,0,-8,0,0,0,0,5,0,0] },
+      { text: "找找有没有更简单的方法", dims: [0,0,10,0,0,0,3,0,3,0,0,0,5,0,5,0] },
+      { text: "觉得自己没天分，不学了", dims: [0,10,0,0,0,0,-10,0,-5,0,0,0,0,3,-5,0] }
+    ]
+  },
+  {
+    q: "喜欢的人一天没回消息，你会？",
+    options: [
+      { text: "疯狂脑补，他是不是不爱我了", dims: [10,10,0,0,0,0,-5,0,0,0,0,0,0,-8,-8,0] },
+      { text: "没回就没回，我该干嘛干嘛", dims: [0,0,8,0,0,0,5,0,0,0,0,0,0,10,8,0] },
+      { text: "主动再发一条，问问在干嘛", dims: [8,3,0,5,0,0,3,0,5,3,5,0,0,0,0,0] },
+      { text: "假装没看见，等他来找我", dims: [5,5,0,0,0,0,3,10,0,0,0,0,0,5,0,0] }
+    ]
+  },
+  {
+    q: "突然有一笔意外之财，你第一反应是？",
+    options: [
+      { text: "存起来/理财，让钱生钱", dims: [0,0,8,0,0,0,5,0,5,0,0,0,8,0,8,0] },
+      { text: "立刻消费，犒劳一下自己", dims: [0,0,0,0,0,5,3,0,5,8,0,0,0,0,0,0] },
+      { text: "投资自己，学新技能提升能力", dims: [0,0,5,0,3,0,8,0,10,0,0,0,10,0,5,8] },
+      { text: "分给身边人，大家一起开心", dims: [0,0,0,10,5,0,3,0,3,0,5,0,0,0,3,0] }
+    ]
+  },
+  {
+    q: "外卖送错了，而且比你点的差很多，你会？",
+    options: [
+      { text: "拍照留证，找客服必须讨个说法", dims: [0,0,8,0,5,0,8,3,8,0,0,0,5,0,0,0] },
+      { text: "算了，饿了懒得折腾，凑合吃", dims: [0,0,0,3,0,5,0,0,0,0,0,0,0,5,8,0] },
+      { text: "直接差评+投诉，发泄一下", dims: [0,3,0,0,0,0,5,0,3,10,0,0,0,0,-8,0] },
+      { text: "看看能不能转手或者退款，不亏就行", dims: [0,0,10,0,0,0,3,5,5,0,0,0,8,0,5,0] }
+    ]
+  },
+  {
+    q: "受了很大的委屈，你会？",
+    options: [
+      { text: "当场就哭，藏不住情绪", dims: [0,5,0,8,0,0,-5,0,0,0,3,0,0,-5,-8,0] },
+      { text: "嘴上说没事，转头自己偷偷哭", dims: [0,10,0,5,0,0,-3,10,0,0,-3,0,0,3,-5,0] },
+      { text: "跟朋友吐槽，说出来就好了", dims: [0,3,0,8,0,0,3,0,0,0,8,3,0,0,5,0] },
+      { text: "自己消化，跟别人说也没用", dims: [0,5,5,0,0,0,3,5,0,0,0,0,0,10,5,0] }
+    ]
+  },
+  {
+    q: "有个不得不参加的无聊聚会，你会？",
+    options: [
+      { text: "提前找好理由，能不去就不去", dims: [0,0,5,0,0,8,3,8,5,0,0,0,0,8,3,0] },
+      { text: "去了，全程找机会溜", dims: [0,0,3,0,0,5,3,5,8,3,0,0,0,5,0,0] },
+      { text: "去了，认真扮演好社交角色", dims: [0,0,5,5,10,0,5,0,5,0,8,3,3,0,5,0] },
+      { text: "谁喊我谁负责，跟着混就行", dims: [0,0,0,3,0,8,0,0,-5,0,5,5,0,0,5,0] }
+    ]
+  },
+  {
+    q: "你想学一个新技能，通常会？",
+    options: [
+      { text: "立刻开始，边学边调整", dims: [0,0,0,0,0,5,8,0,10,8,0,0,5,0,0,3] },
+      { text: "先做足功课，准备好了再开始", dims: [0,0,10,0,5,0,3,0,5,0,0,0,5,0,5,5] },
+      { text: "收藏很多教程，然后就没有然后了", dims: [0,5,3,0,0,0,-5,0,-10,0,0,0,0,5,0,0] },
+      { text: "看看有没有人一起学，有人陪才学得下去", dims: [0,3,0,5,3,0,0,0,-3,0,8,0,0,-5,0,0] }
+    ]
+  },
+  {
+    q: "出门在外手机没电了，还没带充电宝，你会？",
+    options: [
+      { text: "焦虑得不行，感觉世界都崩塌了", dims: [0,10,0,3,0,0,-8,0,0,0,0,0,0,-10,-10,0] },
+      { text: "找商店借或者买个充电宝，主动解决", dims: [0,0,5,3,3,0,5,0,10,3,5,0,3,0,5,0] },
+      { text: "正好断网，享受一下安静时光", dims: [0,0,3,0,0,8,5,0,0,0,0,0,0,10,10,3] },
+      { text: "找路人借手机，联系朋友", dims: [0,3,0,5,3,0,3,0,5,0,10,0,0,-5,0,0] }
+    ]
+  },
+  {
+    q: "路上遇到陌生人向你求助，你会？",
+    options: [
+      { text: "立刻帮忙，能帮一点是一点", dims: [0,0,0,10,8,0,3,0,8,3,5,0,0,0,0,3] },
+      { text: "看看是什么事，靠谱才帮", dims: [0,0,8,5,3,0,3,0,3,0,0,0,0,5,5,0] },
+      { text: "假装没看见，赶紧走", dims: [0,0,0,-5,0,5,0,3,0,0,0,0,0,10,3,0] },
+      { text: "有点警惕，怕被骗", dims: [0,3,8,0,0,0,0,0,0,0,0,0,0,5,0,0] }
+    ]
+  },
+  {
+    q: "有人讲了个很冷的笑话，你会？",
+    options: [
+      { text: "笑到停不下来，觉得超好笑", dims: [0,0,0,3,0,0,3,0,0,3,5,10,0,0,3,0] },
+      { text: "礼貌性笑一下，其实没get到", dims: [0,0,3,5,3,0,0,3,0,0,3,0,0,0,3,0] },
+      { text: "面无表情，这有什么好笑的", dims: [0,0,8,0,0,0,3,0,0,0,0,-8,0,5,5,0] },
+      { text: "立刻回一个更冷的", dims: [0,0,0,0,0,0,5,5,0,0,5,10,0,0,0,0] }
+    ]
+  }
+];
+
+const CHARACTERS = [
+  {
+    name: "五条悟",
+    title: "咒术回战",
+    img: "characters/1.jpg",
+    dims: [2, 1, 9, 3, 4, 10, 10, 9, 7, 6, 6, 8, 7, 7, 6, 9],
+    soulQuote: "最强这种东西，还挺无聊的。",
+    keywords: ["最强", "反差感", "傲娇", "高智感"],
+    behaviors: [
+      "卡点迟到专业户，正事永远稳得一批",
+      "蹲便利店抢限定甜品，嘴硬说顺路",
+      "戴降噪耳机压马路，漫无目的放空自己"
+    ]
+  },
+  {
+    name: "蒙奇·D·路飞",
+    title: "海贼王 · 未来的海贼王",
+    img: "characters/2.jpg",
+    dims: [3, 1, 2, 8, 5, 10, 9, 1, 10, 9, 9, 7, 8, 3, 8, 10],
+    soulQuote: "我是要成为海贼王的男人！",
+    keywords: ["热血", "行动派", "真诚", "自由感"],
+    behaviors: [
+      "干饭永远冲第一",
+      "想到什么立刻就做，从不纠结要不要做",
+      "生气来得快去得更快，转头就忘从不记仇"
+    ]
+  },
+  {
+    name: "漩涡鸣人",
+    title: "火影忍者 · 七代目火影",
+    img: "characters/3.jpg",
+    dims: [4, 5, 3, 9, 9, 6, 8, 2, 9, 6, 9, 6, 8, 4, 6, 10],
+    soulQuote: "说到做到，这就是我的忍道！",
+    keywords: ["治愈系", "成长型", "直球", "乐观"],
+    behaviors: [
+      "心情不好就去吃拉面，吃完立刻满血复活",
+      "认定的事死磕到底，撞南墙也不回头",
+      "主动搭话冷场的人，怕别人觉得尴尬"
+    ]
+  },
+  {
+    name: "利威尔·阿克曼",
+    title: "进击的巨人 · 心脏塔塔开",
+    img: "characters/4.jpg",
+    dims: [1, 2, 9, 4, 10, 3, 9, 7, 10, 5, 2, 3, 6, 8, 7, 5],
+    soulQuote: "做出选择吧，然后坚信它。",
+    keywords: ["高冷", "行动派", "责任感", "强者"],
+    behaviors: [
+      "高度整理癖，东西必须按固定位置摆好",
+      "嘴上吐槽队友菜，转头默默帮人收拾烂摊子",
+      "惜字如金"
+    ]
+  },
+  {
+    name: "艾伦·耶格尔",
+    title: "进击的巨人 · 追求自由",
+    img: "characters/5.jpg",
+    dims: [3, 8, 4, 5, 6, 10, 7, 4, 8, 9, 5, 2, 8, 4, 3, 9],
+    soulQuote: "因为我，降生在这个世界上了啊。",
+    keywords: ["偏执", "自由", "理想主义", "反骨"],
+    behaviors: [
+      "认定的事十头牛都拉不回",
+      "深夜emo，白天又装作没事",
+      "讨厌被约束，反感一切条条框框"
+    ]
+  },
+  {
+    name: "L·Lawliet",
+    title: "死亡笔记 · 世界第一侦探",
+    img: "characters/6.jpg",
+    dims: [1, 3, 10, 4, 6, 7, 9, 6, 6, 2, 2, 5, 8, 9, 6, 7],
+    soulQuote: "你这一生……到底是为了什么而活的呢？",
+    keywords: ["高智感", "神秘", "逻辑怪", "特立独行"],
+    behaviors: [
+      "思考时必须啃甜食",
+      "社交全看心情，不想说话直接装没听见",
+      "作息完全昼夜颠倒，白天睡觉晚上破案"
+    ]
+  },
+  {
+    name: "夜神月",
+    title: "死亡笔记 · 卡密sama",
+    img: "characters/7.jpg",
+    dims: [2, 4, 10, 2, 8, 3, 10, 9, 9, 4, 7, 4, 10, 6, 7, 9],
+    soulQuote: "我要成为新世界的神。",
+    keywords: ["野心家", "控制欲", "完美主义", "谋略家"],
+    behaviors: [
+      "日程表精确到分钟，计划被打乱会极度烦躁",
+      "永远保持完美人设，情绪从不外露",
+      "表面温和有礼，内心默默给所有人打分"
+    ]
+  },
+  {
+    name: "江户川柯南",
+    title: "名侦探柯南 · 真相只有一个",
+    img: "characters/8.jpg",
+    dims: [3, 3, 10, 6, 9, 4, 8, 5, 9, 3, 6, 5, 7, 5, 7, 8],
+    soulQuote: "真相只有一个！",
+    keywords: ["高智感", "行动派", "洞察力", "责任感"],
+    behaviors: [
+      "观察细节到极致，路人穿搭都能记半天",
+      "遇到案子立刻上头，熬夜查资料也不累",
+      "默默守护在意的人，从不说自己的付出"
+    ]
+  },
+  {
+    name: "灰原哀",
+    title: "名侦探柯南 · 来自黑暗组织的女子",
+    img: "characters/9.jpg",
+    dims: [2, 7, 9, 5, 5, 5, 4, 9, 5, 2, 2, 4, 6, 9, 5, 6],
+    soulQuote: "人是不能违背时间洪流的……",
+    keywords: ["嘴硬心软", "高智感", "反差萌", "毒舌"],
+    behaviors: [
+      "嘴上说着麻烦，身体却很诚实地帮忙",
+      "朋友圈发了又删，三天可见是基本操作",
+      "社交场合躲角落，尽量降低自己存在感"
+    ]
+  },
+  {
+    name: "鲁路修·兰佩路基",
+    title: "反叛的鲁路修 · ZERO",
+    img: "characters/10.jpg",
+    dims: [3, 6, 10, 5, 6, 5, 9, 8, 7, 3, 5, 3, 10, 7, 4, 10],
+    soulQuote: "有被杀的觉悟，才有开枪的资格。",
+    keywords: ["谋略天花板", "理想主义", "控制欲", "王者思维"],
+    behaviors: [
+      "永远留Plan B，绝不把自己逼到绝路",
+      "表面温和贵公子，内心早把局势盘透",
+      "习惯把所有事藏心里，从不跟人诉苦"
+    ]
+  },
+  {
+    name: "绫波丽",
+    title: "EVA · 第一适格者",
+    img: "characters/11.jpg",
+    dims: [2, 3, 7, 4, 8, 4, 3, 2, 6, 2, 1, 1, 4, 9, 6, 5],
+    soulQuote: "我是谁？……我是绫波丽。",
+    keywords: ["清冷系", "神秘", "慢热", "破碎感"],
+    behaviors: [
+      "话少到极致，能用一个字回答绝不说两个",
+      "永远坐角落位置，尽量降低存在感",
+      "别人对自己好一分，默默记很久还回去"
+    ]
+  },
+  {
+    name: "明日香",
+    title: "EVA · 第二适格者",
+    img: "characters/12.jpg",
+    dims: [5, 7, 5, 3, 6, 5, 9, 9, 8, 5, 6, 5, 8, 4, 3, 6],
+    soulQuote: "我可是天才少女明日香！",
+    keywords: ["傲娇", "争强好胜", "自信", "毒舌"],
+    behaviors: [
+      "嘴上说才不要，身体却很诚实地照做",
+      "输了会偷偷难过很久，表面装作无所谓",
+      "喜欢被夸奖，嘴上嫌弃心里偷偷开心"
+    ]
+  },
+  {
+    name: "坂田银时",
+    title: "银魂 · 万事屋老板",
+    img: "characters/13.jpg",
+    dims: [3, 2, 7, 8, 7, 9, 7, 9, 6, 4, 6, 10, 5, 7, 8, 7],
+    soulQuote: "糖分不够的话，就去吃甜食啊。",
+    keywords: ["嘴硬", "重感情", "幽默", "可靠"],
+    behaviors: [
+      "天天没钱交房租，却总偷偷帮别人",
+      "草莓牛奶和甜食是命根",
+      "认真起来帅到爆炸"
+    ]
+  },
+  {
+    name: "空条承太郎",
+    title: "JOJO的奇妙冒险 · 白金之星",
+    img: "characters/14.jpg",
+    dims: [1, 1, 8, 5, 8, 5, 10, 8, 9, 5, 2, 2, 7, 9, 9, 5],
+    soulQuote: "呀卡吗洗……（吵死了）",
+    keywords: ["高冷", "强者思维", "行动派", "压迫感"],
+    behaviors: [
+      "话少到极致",
+      "表面一脸不耐烦，默默把事都办好了",
+      "压低帽檐，不想被人看穿情绪"
+    ]
+  },
+  {
+    name: "齐木楠雄",
+    title: "齐木楠雄的灾难 · 超能力者",
+    img: "characters/15.jpg",
+    dims: [2, 2, 10, 5, 6, 6, 7, 6, 4, 1, 3, 9, 5, 9, 7, 5],
+    soulQuote: "超能力什么的，真是麻烦死了。",
+    keywords: ["高智商", "低调", "怕麻烦", "观察者"],
+    behaviors: [
+      "喜欢提前规划，不爱临时变化",
+      "很有边界感",
+      "只在心里默默吐槽"
+    ]
+  },
+  {
+    name: "安妮亚·福杰",
+    title: "SPY×FAMILY · 超能力少女",
+    img: "characters/16.jpg",
+    dims: [4, 3, 3, 7, 4, 7, 6, 2, 6, 5, 9, 7, 3, 3, 4, 6],
+    soulQuote: "哇库哇库！（好期待！）",
+    keywords: ["古灵精怪", "戏精", "暖心", "治愈系"],
+    behaviors: [
+      "路上见谁都能搭话，社牛到家人社死",
+    ]
+  },
+  {
+    name: "日向翔阳",
+    title: "排球少年 · 最强的诱饵",
+    img: "characters/17.jpg",
+    dims: [2, 2, 4, 6, 6, 5, 8, 1, 10, 4, 8, 4, 7, 4, 7, 10],
+    soulQuote: "我想要变强！",
+    keywords: ["小太阳", "成长型", "行动力", "直球"],
+    behaviors: [
+      "永远元气满满",
+      "遇到强者立刻请教，不怕碰壁",
+      "自带干饭感染力"
+    ]
+  },
+  {
+    name: "时透无一郎",
+    title: "鬼灭之刃 · 霞柱",
+    img: "characters/18.jpg",
+    dims: [2, 3, 9, 5, 8, 5, 7, 4, 8, 3, 3, 2, 6, 8, 6, 7],
+    soulQuote: "……我是谁来着？",
+    keywords: ["天才", "安静", "专注", "纯粹"],
+    behaviors: [
+      "不喜欢成为人群焦点，默默待在角落",
+      "一旦投入就会非常专注",
+      "爱走神，经常放空"
+    ]
+  },
+  {
+    name: "雪之下雪乃",
+    title: "我的青春恋爱物语果然有问题 · 完美主义者",
+    img: "characters/19.jpg",
+    dims: [4, 9, 10, 5, 9, 4, 7, 10, 7, 2, 2, 3, 8, 7, 4, 7],
+    soulQuote: "误会不过是你一厢情愿的想法罢了。",
+    keywords: ["高智感", "毒舌傲娇", "完美主义", "外冷内热"],
+    behaviors: [
+      "嘴上吐槽别人笨，转头默默把事做好",
+      "提前做万全准备，讨厌突发状况",
+      "被夸了会脸红，嘴硬说这是当然的"
+    ]
+  },
+  {
+    name: "薇尔莉特·伊芙加登",
+    title: "紫罗兰永恒花园 · 自动手记人偶",
+    img: "characters/20.jpg",
+    dims: [6, 4, 6, 10, 10, 3, 5, 3, 9, 2, 4, 2, 5, 6, 6, 9],
+    soulQuote: "我想知道，「爱」是什么。",
+    keywords: ["温柔天花板", "治愈系", "奉献型", "长情"],
+    behaviors: [
+      "帮人写信会反复斟酌，生怕漏掉一点心意",
+      "别人对自己好，会加倍认真地还回去"
+    ]
+  },
+  {
+    name: "后藤一里",
+    title: "孤独摇滚 · 吉他英雄",
+    img: "characters/21.jpg",
+    dims: [3, 10, 5, 6, 5, 4, 2, 5, 6, 2, 1, 4, 6, 8, 2, 8],
+    soulQuote: "对、对不起……我马上消失……",
+    keywords: ["社恐", "反差萌", "高敏感", "脑洞达人"],
+    behaviors: [
+      "出门前反复心理建设，进门全程低头快步走",
+      "消息打了又删删了又打",
+      "独处时疯狂练琴，整个人发光"
+    ]
+  },
+  {
+    name: "芙莉莲",
+    title: "葬送的芙莉莲 · 千年魔法使",
+    img: "characters/22.jpg",
+    dims: [3, 4, 8, 7, 7, 6, 6, 5, 5, 2, 3, 3, 6, 9, 9, 9],
+    soulQuote: "人类的寿命，真的很短啊。",
+    keywords: ["慢热", "长情", "理性", "低欲望"],
+    behaviors: [
+      "喜欢收集魔法道具，一逛就是半天",
+      "嘴上说无所谓，心里默默记着所有人的喜好",
+      "习惯提前规划路线，却总会因为小事绕路"
+    ]
+  },
+  {
+    name: "蝴蝶忍",
+    title: "鬼灭之刃 · 虫柱",
+    img: "characters/23.jpg",
+    dims: [3, 6, 9, 6, 9, 4, 7, 9, 8, 3, 5, 4, 7, 6, 5, 8],
+    soulQuote: "生气的时候，我反而会笑得更温柔哦。",
+    keywords: ["外柔内刚", "隐忍", "责任感", "毒舌"],
+    behaviors: [
+      "让人猜不透在想什么",
+      "说话轻声细语，却总能一针见血",
+      "生气时笑得更温柔，超级可怕"
+    ]
+  },
+  {
+    name: "玛奇玛",
+    title: "电锯人 · 支配恶魔",
+    img: "characters/24.jpg",
+    dims: [2, 3, 10, 4, 6, 5, 9, 7, 7, 3, 5, 2, 10, 8, 9, 9],
+    soulQuote: "我想创造一个没有死亡的世界。",
+    keywords: ["支配欲", "高智感", "控制欲", "理想主义"],
+    behaviors: [
+      "说话温柔却带着不容拒绝的压迫感",
+      "喜欢观察别人，人心拿捏得死死的"
+    ]
+  },
+  {
+    name: "金木研",
+    title: "东京喰种 · 独眼之王",
+    img: "characters/25.jpg",
+    dims: [4, 10, 7, 7, 6, 5, 3, 5, 6, 4, 3, 2, 7, 5, 2, 8],
+    soulQuote: "错的不是我，是这个世界。",
+    keywords: ["破碎感", "成长型", "自我拉扯", "温柔"],
+    behaviors: [
+      "习惯把所有痛苦都自己扛，从不跟人说",
+      "经常陷入自我怀疑，反复纠结对错",
+      "喜欢看书独处，在文字里寻找慰藉"
+    ]
+  },
+  {
+    name: "蕾姆",
+    title: "Re:从零开始的异世界生活 · 鬼族少女",
+    img: "characters/26.jpg",
+    dims: [8, 5, 5, 10, 9, 4, 5, 6, 9, 4, 5, 3, 5, 4, 6, 7],
+    soulQuote: "因为昴是蕾姆的英雄啊。",
+    keywords: ["奉献型", "治愈系", "纯粹", "护短"],
+    behaviors: [
+      "总能第一时间察觉到别人的情绪变化",
+      "平时温柔体贴，护短时却异常凶狠",
+    ]
+  },
+  {
+    name: "我妻善逸",
+    title: "鬼灭之刃 · 雷柱",
+    img: "characters/27.jpg",
+    dims: [7, 10, 4, 6, 5, 3, 2, 4, 5, 3, 4, 3, 4, 5, 2, 6],
+    soulQuote: "我虽然很弱，但我会拼命的！",
+    keywords: ["反差萌", "成长型", "精神内耗", "高敏感"],
+    behaviors: [
+      "遇到危险第一反应是哭和逃跑",
+      "经常自我否定，觉得自己什么都不行",
+      "睡着后会切换成另一种人格，超强"
+    ]
+  },
+  {
+    name: "晓美焰",
+    title: "魔法少女小圆 · 时间溯行者",
+    img: "characters/28.jpg",
+    dims: [5, 7, 9, 5, 9, 4, 7, 8, 9, 3, 2, 1, 8, 9, 6, 10],
+    soulQuote: "无论重复多少次，我都会保护你。",
+    keywords: ["隐忍", "牺牲型", "偏执", "理想主义"],
+    behaviors: [
+      "永远独来独往",
+      "做事冷静果断",
+      "死傲娇"
+    ]
+  },
+  {
+    name: "太宰治",
+    title: "文豪野犬 · 人间失格",
+    img: "characters/29.jpg",
+    dims: [3, 5, 9, 5, 5, 7, 8, 9, 6, 3, 6, 8, 7, 7, 5, 8],
+    soulQuote: "清爽明朗且充满朝气地自杀。",
+    keywords: ["腹黑", "高智感", "神秘", "理想主义"],
+    behaviors: [
+      "m",
+      "喜欢用玩笑掩饰真心，从不轻易暴露情绪"
+    ]
+  },
+  {
+    name: "折木奉太郎",
+    title: "冰菓 · 节能主义",
+    img: "characters/30.jpg",
+    dims: [3, 3, 10, 5, 6, 6, 6, 7, 3, 1, 3, 2, 5, 9, 8, 6],
+    soulQuote: "没必要的事就不做，必要的事就尽快做。",
+    keywords: ["节能主义", "高智感", "理性", "观察者"],
+    behaviors: [
+      "能坐着就不站着，能躺着就不坐着",
+      "嘴上说麻烦，身体却很诚实地帮忙"
+    ]
+  }
+];
+
+let scores = new Array(16).fill(0);
+let cur = 0;
+
+function renderHome() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <h1>ANIME SOUL</h1>
+    <div class="subtitle">动漫人格心理测试</div>
+    <img class="char-img" src="characters/0.jpg" alt="anime" onerror="this.style.display='none'">
+    <div class="home-desc">
+      16维人格深度分析 · 30位经典角色<br>
+      找到你的动漫灵魂伴侣
+    </div>
+    <button onclick="startQuiz()">开始测试</button>
+  `;
+}
+
+function startQuiz() {
+  scores = new Array(16).fill(0);
+  cur = 0;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const app = document.getElementById('app');
+  const q = QUESTIONS[cur];
+  const progress = ((cur) / QUESTIONS.length) * 100;
+  
+  app.innerHTML = `
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: ${progress}%"></div>
+    </div>
+    <div class="question-num">${cur + 1} / ${QUESTIONS.length}</div>
+    <div class="question-text">${q.q}</div>
+    <div class="options">
+      ${q.options.map((opt, i) => `
+        <button class="option-btn" onclick="next(${i})">${opt.text}</button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function next(idx) {
+  const opt = QUESTIONS[cur].options[idx];
+  for (let i = 0; i < 16; i++) {
+    scores[i] += opt.dims[i];
+  }
+  cur++;
+  
+  if (cur >= QUESTIONS.length) {
+    renderLoading();
+    setTimeout(() => {
+      const result = calcResult();
+      renderResult(result);
+    }, 1500);
+  } else {
+    renderQuiz();
+  }
+}
+
+function renderLoading() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="loading">
+      <div style="font-size: 48px;">🔮</div>
+      <div class="loading-text">正在匹配你的动漫灵魂...</div>
+    </div>
+  `;
+}
+
+function calcResult() {
+  let bestIdx = 0;
+  let bestDist = Infinity;
+  
+  for (let i = 0; i < CHARACTERS.length; i++) {
+    let dist = 0;
+    for (let j = 0; j < 16; j++) {
+      const diff = scores[j] - CHARACTERS[i].dims[j] * 3;
+      dist += diff * diff * DIM_WEIGHTS[j];
+    }
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestIdx = i;
+    }
+  }
+  
+  const maxDist = 16 * 12 * 12 * 2.2 * QUESTIONS.length;
+  const match = Math.max(0, Math.min(100, (1 - bestDist / maxDist) * 100));
+  
+  return { idx: bestIdx, match: Math.round(match * 10) / 10 };
+}
+
+function renderResult(result) {
+  const app = document.getElementById('app');
+  const char = CHARACTERS[result.idx];
+  
+  app.innerHTML = `
+    <h1 style="font-size: 20px;">你的动漫灵魂是</h1>
+    <div class="subtitle">ANIME SOUL MATCH</div>
+    <img class="char-img" src="${char.img}" alt="${char.name}">
+    <div class="result-char-name">${char.name}</div>
+    <div class="result-char-title">${char.title}</div>
+    <div class="match-score">匹配度：${result.match}%</div>
+    
+    <div class="soul-quote">"${char.soulQuote}"</div>
+    
+    <div class="section-title">核心标签</div>
+    <div class="keywords">
+      ${char.keywords.map(k => `<span class="keyword-tag">${k}</span>`).join('')}
+    </div>
+    
+    <div class="section-title">你的行为特征</div>
+    <div class="behaviors">
+      ${char.behaviors.map(b => `<div class="behavior-item">${b}</div>`).join('')}
+    </div>
+    
+    <div class="section-title">16维人格深度分析</div>
+    <div class="dims-section">
+      <div class="dims">
+        ${DIM_NAMES.map((name, i) => {
+          const val = Math.max(0, Math.min(100, (scores[i] / (QUESTIONS.length * 10)) * 100));
+          return `
+            <div class="dim-item">
+              <div class="dim-name"><span>${name}</span><span>${Math.round(val)}%</span></div>
+              <div class="dim-bar"><div class="dim-fill" style="width: ${val}%"></div></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+    
+    <button class="retry-btn" onclick="startQuiz()">再测一次</button>
+  `;
+}
+
+renderHome();
+</script>
+⁠<script async src="//busuanzi.ibruce.info/bsz.js"></script>⁠
+</body>
+</html>
